@@ -120,3 +120,9 @@ ctest --test-dir build-dsp --output-on-failure
 Pour régénérer la banque JSON après modification du registre : `mooger_rack --catalog > Library/modules.json`. Le test MOOGER_Catalog vérifie sa correspondance avec la banque du plugin.
 
 Projet original ANKS Labs, inspiré par la synthèse modulaire et l'organisation avant/arrière des racks. Pas une émulation de circuits Moog. JUCE est disponible sous AGPLv3 ou licence commerciale selon ses conditions.
+
+## Attribution / Paternité
+
+**Aniki Shad / ANKS Labs — MOOGER.** Si vous réutilisez les contributions originales d'ANKS Labs lorsque la licence le permet, merci de citer leur auteur et [le projet source](https://github.com/olivershadd-star/MOOGER). Respectez les licences et crédits des tiers. Cette mention ne change pas la licence du dépôt.
+
+If you reuse original ANKS Labs contributions where permitted, please credit **Aniki Shad / ANKS Labs** and link to the original project. Preserve third-party notices and applicable licences. This notice does not grant additional rights or change the project's licence.
