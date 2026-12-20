@@ -30,6 +30,9 @@ void runWorkbenchTests()
     w.remove(v);check(w.state().wires.empty(),"dangling wire");check(w.undo()&&w.state().wires.size()==1,"undo deletion");
     w.disconnect(out,0);check(w.state().wires.empty(),"disconnect");
     int seq=w.add("STEPSEQ",20,20);auto s=w.state();auto data=s.modules.back().data;data[2]=7;w.setData(seq,data);auto tree=w.save();auto doc=tree.createXml();Workbench seqCopy;check(seqCopy.restore(juce::ValueTree::fromXml(*doc))&&seqCopy.state().modules.back().data[2]==7,"pattern XML roundtrip");
+    Workbench midiVoice;midiVoice.prepare(48000);int voice=midiVoice.add("FMVOICE",0,0),midiOut=midiVoice.add("OUT",300,0);midiVoice.connect({voice,0,midiOut,0});midiVoice.keyboardTarget=voice;midiVoice.playing=true;
+    juce::AudioBuffer<float> onset(2,128);juce::MidiBuffer notes;notes.addEvent(juce::MidiMessage::noteOn(1,69,0.8f),64);midiVoice.render(onset,notes,nullptr);
+    for(int i=0;i<64;++i)check(onset.getSample(0,i)==0,"MIDI started before event offset");check(render(midiVoice)>0.001,"targeted MIDI voice silent");
     // Every registered descriptor creates and processes its real DSP implementation.
     for(const auto& d:library())
     {

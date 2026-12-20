@@ -117,13 +117,15 @@ struct Graph
             auto& node=*nodes[size_t(ix)];auto& m=*node.dsp;
             for(size_t p=0;p<m.p.size();++p) m.p[p]=node.controls[p].load(std::memory_order_relaxed);
             for(auto& input:m.in)std::fill_n(input,n,0.0f);
+            bool injected[rr::kMaxIn] {};
             if(node.id==keyboard || node.id==impulse)
                 for(size_t p=0;p<m.desc->ins.size();++p) if(!m.connected[p])
                 {
                     const auto& name=m.desc->ins[p];
-                    if(name=="PITCH")std::fill_n(m.in[p],n,pitch);
-                    if(name=="GATE")std::fill_n(m.in[p],n,node.id==impulse?1.0f:gate);
-                    if(name=="TRIG") m.in[p][0]=(trig||node.id==impulse)?1.0f:0.0f;
+                    if(name=="PITCH"){std::fill_n(m.in[p],n,pitch);injected[p]=true;}
+                    if(name=="GATE"){std::fill_n(m.in[p],n,node.id==impulse?1.0f:gate);injected[p]=true;}
+                    if(name=="TRIG"){m.in[p][0]=(trig||node.id==impulse)?1.0f:0.0f;injected[p]=true;}
+                    if(injected[p])m.connected[p]=true;
                 }
             for(const auto& e:edges)if(e.dst==ix) for(int i=0;i<n;++i)
             {
@@ -131,6 +133,7 @@ struct Graph
                 m.in[e.input][i]=std::isfinite(f)?std::clamp(f,-32.0f,32.0f):0.0f;
             }
             m.process(c,n);
+            for(int p=0;p<rr::kMaxIn;++p)if(injected[p])m.connected[p]=false;
             for(auto& out:m.out)for(int i=0;i<n;++i)if(!std::isfinite(out[i]))out[i]=0;else out[i]=std::clamp(out[i],-32.0f,32.0f);
         }
         for(int i=0;i<n;++i){left[i]=right[i]=0;for(int ix:outputs){left[i]+=nodes[size_t(ix)]->dsp->out[0][i];right[i]+=nodes[size_t(ix)]->dsp->out[1][i];}}
@@ -190,7 +193,7 @@ void Workbench::setValue(int id,int p,float v)
     if(d.rebuild)impl->build();else if(auto* g=impl->published.load())for(auto& n:g->nodes)if(n->id==id)n->controls[size_t(p)].store(v);
 }
 void Workbench::setData(int id,const std::vector<float>& data){const juce::ScopedLock l(impl->lock);auto s=impl->model;auto* m=find(s,id);if(!m)return;m->data=data;if(!valid(s))return;impl->checkpoint();impl->model=std::move(s);impl->build();++revision;}
-void Workbench::clear(){const juce::ScopedLock l(impl->lock);impl->checkpoint();impl->model=State{};playing=false;impl->build();++revision;}
+void Workbench::clear(){const juce::ScopedLock l(impl->lock);impl->checkpoint();impl->model=State{};playing=false;keyboardTarget=-1;impulse=-1;impl->build();++revision;}
 void Workbench::setRear(bool b){const juce::ScopedLock l(impl->lock);impl->model.rear=b;++revision;}
 bool Workbench::undo(){const juce::ScopedLock l(impl->lock);if(impl->history.empty())return false;impl->model=std::move(impl->history.back());impl->history.pop_back();impl->build();++revision;return true;}
 juce::ValueTree Workbench::save()const
@@ -204,7 +207,7 @@ bool Workbench::restore(const juce::ValueTree& root)
     if(!root.hasType("Workbench")||int(root.getProperty("schema"))!=1||root.getNumChildren()>maxNodes+maxWires)return false;
     State s;s.nextId=int(root.getProperty("nextId"));s.rear=bool(root.getProperty("rear"));
     for(auto t:root){if(t.hasType("Module")){Module m;m.id=int(t.getProperty("id"));m.type=t.getProperty("type").toString().toStdString();m.x=float(t.getProperty("x"));m.y=float(t.getProperty("y"));const auto* d=definition(m.type);if(!d)return false;for(size_t p=0;p<d->parameters.size();++p){auto k="p"+juce::String(int(p));if(!t.hasProperty(k))return false;m.values.push_back(float(t.getProperty(k)));}int count=int(t.getProperty("dataCount"));if(count<0||count>512)return false;for(int i=0;i<count;++i){auto k="d"+juce::String(i);if(!t.hasProperty(k))return false;m.data.push_back(float(t.getProperty(k)));}s.modules.push_back(std::move(m));}else if(t.hasType("Wire"))s.wires.push_back({int(t.getProperty("source")),int(t.getProperty("output")),int(t.getProperty("destination")),int(t.getProperty("input"))});else return false;}
-    if(!valid(s))return false;const juce::ScopedLock l(impl->lock);impl->model=std::move(s);tempo=bound(float(root.getProperty("tempo",120)),20,300);volume=bound(float(root.getProperty("volume",0.2f)),0,1);playing=false;impl->history.clear();impl->build();++revision;return true;
+    if(!valid(s))return false;const juce::ScopedLock l(impl->lock);impl->model=std::move(s);tempo=bound(float(root.getProperty("tempo",120)),20,300);volume=bound(float(root.getProperty("volume",0.2f)),0,1);playing=false;keyboardTarget=-1;impulse=-1;impl->history.clear();impl->build();++revision;return true;
 }
 void Workbench::render(juce::AudioBuffer<float>& audio,const juce::MidiBuffer& midi,juce::AudioPlayHead* head)
 {
@@ -217,7 +220,7 @@ void Workbench::render(juce::AudioBuffer<float>& audio,const juce::MidiBuffer& m
     auto event=midi.cbegin();int offset=0;float pk=0;bool trig=false;int tap=impulse.exchange(-1);const int target=keyboardTarget.load();
     while(offset<audio.getNumSamples())
     {
-        while(event!=midi.cend()&&(*event).samplePosition<=offset){auto e=*event;if(e.numBytes>=3){int kind=e.data[0]&0xf0,n=e.data[1];if(kind==0x90&&e.data[2]>0){impl->held[size_t(n)]=++impl->serial;impl->note=n;impl->velocity=e.data[2]/127.0f;trig=true;}else if(kind==0x80||(kind==0x90&&e.data[2]==0)){impl->held[size_t(n)]=0;int last=0;for(int i=0;i<128;++i)if(impl->held[size_t(i)]>last){last=impl->held[size_t(i)];impl->note=i;}if(last==0)impl->velocity=0;}else if(kind==0xb0&&(n==120||n==123)){impl->held.fill(0);impl->velocity=0;}}++event;}
+        while(event!=midi.cend()&&(*event).samplePosition<=offset){auto e=*event;if(e.numBytes>=3){int kind=e.data[0]&0xf0,n=e.data[1]&127;if(kind==0x90&&e.data[2]>0){impl->held[size_t(n)]=++impl->serial;impl->note=n;impl->velocity=e.data[2]/127.0f;trig=true;}else if(kind==0x80||(kind==0x90&&e.data[2]==0)){impl->held[size_t(n)]=0;int last=0;for(int i=0;i<128;++i)if(impl->held[size_t(i)]>last){last=impl->held[size_t(i)];impl->note=i;}if(last==0)impl->velocity=0;}else if(kind==0xb0&&(n==120||n==123)){impl->held.fill(0);impl->velocity=0;}}++event;}
         int n=std::min(rr::kBlock,audio.getNumSamples()-offset);if(event!=midi.cend())n=std::min(n,std::max(1,(*event).samplePosition-offset));
         float left[rr::kBlock]{},right[rr::kBlock]{};graph->render(c,n,left,right,target,float(impl->note)/12.0f,impl->velocity>0?1.0f:0.0f,trig,tap);trig=false;tap=-1;
         const float wanted=c.playing?volume.load():0.0f;const float coef=1.0f-std::exp(-1.0f/float(impl->sr*0.005));
