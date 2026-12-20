@@ -34,6 +34,10 @@
 
 MOOGER ouvre un **plan de travail vide**. Choisissez vos modules dans la bibliothèque à gauche, posez-les où vous voulez et construisez vous-même le trajet du son. L’inspecteur explique chaque module ; **APPRENDRE** affiche un parcours progressif qui coche les premiers branchements réalisés.
 
+![Plan de travail vide — capture de l’éditeur Windows](Docs/Images/workbench-empty.png)
+
+[Voir la face avant avec modules](Docs/Images/workbench-front.png) · [Voir la face arrière câblée](Docs/Images/workbench-back.png)
+
 Les **84 types de modules de RANDOMIZER X** sont intégrés avec leurs véritables moteurs, leurs réglages et leurs prises. Le générateur de morceaux, les recettes et l’arrangeur ne sont pas importés. Les modes et presets internes ne sont pas comptés séparément : Plaits compte pour un module et propose 24 moteurs.
 
 | Fonction | Types |
@@ -73,7 +77,7 @@ Pour la FM : `VCO SIN → autre VCO FM`, montez FMAMT sur le second puis raccord
 - **Clic droit** sur un module : dupliquer, retirer ou remplacer par le type choisi dans la bibliothèque. Les connexions et paramètres de même nom sont conservés quand ils existent.
 - **ANNULER / Ctrl+Z** restaure les modifications structurelles et les gestes de paramètres. **Suppr** retire le module sélectionné. **NOUVEAU** vide le plan (annulable).
 - **MIDI** sur une carte affecte les notes MIDI du DAW/clavier matériel à ses prises PITCH/GATE/TRIG non câblées. **IMPULSION** envoie un déclenchement court. Le MIDI ne remplace jamais un câble déjà posé.
-- **ENREGISTRER / OUVRIR** conserve l’atelier dans un fichier `.mooger` ; le projet du DAW conserve aussi modules, positions, paramètres, motifs et câbles. Le chargement commence à l’arrêt pour éviter un départ sonore inattendu.
+- **ENREGISTRER / OUVRIR** conserve l’atelier dans un fichier `.mooger` ; le projet du DAW conserve aussi modules, positions, paramètres, motifs et câbles. La lecture locale reprend à l’arrêt ; le transport du DAW reste maître lorsqu’il joue.
 - Dans un DAW en lecture, l’horloge suit son tempo et sa position. **ECOUTER** permet la lecture locale, notamment en Standalone.
 
 ## Capacité et état de développement
@@ -84,7 +88,7 @@ Les éditions de topologie reconstruisent le graphe hors du callback audio et pe
 
 Les envois de bus et la pompe automatique de l’ancien mixeur Randomizer ne sont pas des modules autonomes ; leurs réglages OUT sont masqués dans cet atelier. Créez vos chemins d’effets explicitement. Les paramètres du nouvel atelier sont sauvegardés mais ne sont pas encore des automations individuelles exposées au DAW. La V0.7 ne charge pas de plugins tiers et n’importe pas les projets Randomizer.
 
-Les projets MOOGER V0.2–V0.6 rouvrent leur éditeur et leur moteur historiques ; ils ne sont pas convertis automatiquement. Les fichiers `.mooger` ouverts dans le nouvel atelier sont ceux du nouveau format. Archives : [V0.6](Docs/LegacyV06.md), [V0.5](Docs/LegacyV05.md).
+Les projets MOOGER V0.2–V0.6 rouvrent leur éditeur et leur moteur historiques (fermer et rouvrir l’éditeur si sa fenêtre était déjà ouverte) ; ils ne sont pas convertis automatiquement. Les fichiers `.mooger` ouverts dans le nouvel atelier sont ceux du nouveau format. Archives : [V0.6](Docs/LegacyV06.md), [V0.5](Docs/LegacyV05.md).
 
 Voir [TESTS.md](TESTS.md) pour ce qui a réellement été testé et ce qui reste à vérifier dans Ableton.
 

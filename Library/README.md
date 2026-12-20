@@ -1,7 +1,17 @@
-# Banque de modules MOOGER
+# Bibliothèque MOOGER
 
-`modules.json` est le miroir généré du registre exécutable `Source/ModuleRegistry.h`. Il décrit les types, les plages de paramètres et les prises. Signal : 0 = audio, 1 = CV, 2 = pitch MIDI, 3 = gate.
+## Atelier V0.7
 
-La banque est intégrée dans le plugin ; les modules et réglages propres à un rack sont enregistrés dans son fichier `.mooger` et dans l'état du DAW. Ce fichier de catalogue n'est pas un moteur de synthèse interprété.
+`workbench-modules.json` indexe les **84 types** enregistrés par le snapshot de RANDOMIZER X : identifiant, fonction et fichier source. Régénération : `python Tools/index_workbench.py`.
 
-Régénération : `mooger_rack --catalog > Library/modules.json`. Contrôle : `mooger_rack --check-catalog Library/modules.json`.
+Le catalogue exécuté est construit dans `Source/Workbench.cpp` à partir des véritables descriptors/factories de `Vendor/RandomizerX/Source/Core/Modules.h` et `Vendor/RandomizerX/Source/Engines`. Les paramètres, banques et prises sont ceux de ces implémentations. Le test processeur vérifie les 84 identifiants de l’index contre ce catalogue.
+
+Les modules fonctionnent hors ligne. Ajouter une ligne dans le JSON n’ajoute pas un moteur : il faut une implémentation DSP enregistrée et recompilée. Les instances et leurs réglages sont conservés dans le fichier `.mooger` ou dans l’état du DAW.
+
+## Ancien rack V0.6
+
+`modules.json` reste le miroir de `Source/ModuleRegistry.h`, conservé pour les anciens projets et leurs tests. Il décrit les 16 types historiques, leurs plages et leurs prises. Ses unités de pitch MIDI sont celles de cet ancien moteur.
+
+Régénération historique : `mooger_rack --catalog > Library/modules.json`. Contrôle : `mooger_rack --check-catalog Library/modules.json`.
+
+Dans le nouvel atelier importé, **PITCH est exprimé en octaves** : 1 unité = 12 demi-tons, note MIDI 60 = valeur 5. Les deux formats ne sont pas mélangés.
