@@ -173,7 +173,7 @@ int Workbench::add(const std::string& type,float x,float y)
     const int id=m.id;impl->model.modules.push_back(std::move(m));impl->build();++revision;return id;
 }
 int Workbench::duplicate(int id){auto s=state();const auto* m=find(s,id);if(!m)return -1;int n=add(m->type,m->x+40,m->y+40);if(n<0)return n;const juce::ScopedLock l(impl->lock);auto* copy=find(impl->model,n);copy->values=m->values;copy->data=m->data;impl->build();return n;}
-void Workbench::remove(int id){const juce::ScopedLock l(impl->lock);if(!find(impl->model,id))return;impl->checkpoint();auto& s=impl->model;s.modules.erase(std::remove_if(s.modules.begin(),s.modules.end(),[&](auto& m){return m.id==id;}),s.modules.end());s.wires.erase(std::remove_if(s.wires.begin(),s.wires.end(),[&](auto& w){return w.source==id||w.destination==id;}),s.wires.end());impl->build();++revision;}
+void Workbench::remove(int id){const juce::ScopedLock l(impl->lock);if(!find(impl->model,id))return;impl->checkpoint();if(keyboardTarget.load()==id)keyboardTarget=-1;auto& s=impl->model;s.modules.erase(std::remove_if(s.modules.begin(),s.modules.end(),[&](auto& m){return m.id==id;}),s.modules.end());s.wires.erase(std::remove_if(s.wires.begin(),s.wires.end(),[&](auto& w){return w.source==id||w.destination==id;}),s.wires.end());impl->build();++revision;}
 bool Workbench::replace(int id,const std::string& type)
 {
     const juce::ScopedLock l(impl->lock);auto* m=find(impl->model,id);auto* nd=definition(type);if(!m||!nd)return false;
@@ -198,7 +198,7 @@ void Workbench::setRear(bool b){const juce::ScopedLock l(impl->lock);impl->model
 bool Workbench::undo(){const juce::ScopedLock l(impl->lock);if(impl->history.empty())return false;impl->model=std::move(impl->history.back());impl->history.pop_back();impl->build();++revision;return true;}
 juce::ValueTree Workbench::save()const
 {
-    const juce::ScopedLock l(impl->lock);juce::ValueTree root("Workbench");root.setProperty("schema",1,nullptr);root.setProperty("nextId",impl->model.nextId,nullptr);root.setProperty("rear",impl->model.rear,nullptr);root.setProperty("tempo",tempo.load(),nullptr);root.setProperty("volume",volume.load(),nullptr);
+    const juce::ScopedLock l(impl->lock);juce::ValueTree root("Workbench");root.setProperty("schema",1,nullptr);root.setProperty("nextId",impl->model.nextId,nullptr);root.setProperty("rear",impl->model.rear,nullptr);root.setProperty("keyboardTarget",keyboardTarget.load(),nullptr);root.setProperty("tempo",tempo.load(),nullptr);root.setProperty("volume",volume.load(),nullptr);
     for(auto& m:impl->model.modules){juce::ValueTree t("Module");t.setProperty("id",m.id,nullptr);t.setProperty("type",juce::String(m.type),nullptr);t.setProperty("x",m.x,nullptr);t.setProperty("y",m.y,nullptr);for(size_t i=0;i<m.values.size();++i)t.setProperty("p"+juce::String(int(i)),m.values[i],nullptr);t.setProperty("dataCount",int(m.data.size()),nullptr);for(size_t i=0;i<m.data.size();++i)t.setProperty("d"+juce::String(int(i)),m.data[i],nullptr);root.appendChild(t,nullptr);}
     for(auto& w:impl->model.wires){juce::ValueTree t("Wire");t.setProperty("source",w.source,nullptr);t.setProperty("output",w.output,nullptr);t.setProperty("destination",w.destination,nullptr);t.setProperty("input",w.input,nullptr);root.appendChild(t,nullptr);}return root;
 }
@@ -207,7 +207,7 @@ bool Workbench::restore(const juce::ValueTree& root)
     if(!root.hasType("Workbench")||int(root.getProperty("schema"))!=1||root.getNumChildren()>maxNodes+maxWires)return false;
     State s;s.nextId=int(root.getProperty("nextId"));s.rear=bool(root.getProperty("rear"));
     for(auto t:root){if(t.hasType("Module")){Module m;m.id=int(t.getProperty("id"));m.type=t.getProperty("type").toString().toStdString();m.x=float(t.getProperty("x"));m.y=float(t.getProperty("y"));const auto* d=definition(m.type);if(!d)return false;for(size_t p=0;p<d->parameters.size();++p){auto k="p"+juce::String(int(p));if(!t.hasProperty(k))return false;m.values.push_back(float(t.getProperty(k)));}int count=int(t.getProperty("dataCount"));if(count<0||count>512)return false;for(int i=0;i<count;++i){auto k="d"+juce::String(i);if(!t.hasProperty(k))return false;m.data.push_back(float(t.getProperty(k)));}s.modules.push_back(std::move(m));}else if(t.hasType("Wire"))s.wires.push_back({int(t.getProperty("source")),int(t.getProperty("output")),int(t.getProperty("destination")),int(t.getProperty("input"))});else return false;}
-    if(!valid(s))return false;const juce::ScopedLock l(impl->lock);impl->model=std::move(s);tempo=bound(float(root.getProperty("tempo",120)),20,300);volume=bound(float(root.getProperty("volume",0.2f)),0,1);playing=false;keyboardTarget=-1;impulse=-1;impl->history.clear();impl->build();++revision;return true;
+    const int midiTarget=int(root.getProperty("keyboardTarget",-1));if(!valid(s)||(midiTarget!=-1&&!find(s,midiTarget)))return false;const juce::ScopedLock l(impl->lock);impl->model=std::move(s);tempo=bound(float(root.getProperty("tempo",120)),20,300);volume=bound(float(root.getProperty("volume",0.2f)),0,1);playing=false;keyboardTarget=midiTarget;impulse=-1;impl->history.clear();impl->build();++revision;return true;
 }
 void Workbench::render(juce::AudioBuffer<float>& audio,const juce::MidiBuffer& midi,juce::AudioPlayHead* head)
 {

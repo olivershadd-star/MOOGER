@@ -10,7 +10,7 @@ double render(Workbench& w,int count=4096,int block=128)
 {
     double e=0;while(count>0){int n=std::min(count,block);juce::AudioBuffer<float> a(2,n);juce::MidiBuffer midi;w.render(a,midi,nullptr);for(int c=0;c<2;++c)for(int i=0;i<n;++i){float f=a.getSample(c,i);check(std::isfinite(f)&&std::abs(f)<=1,"nonfinite output");e+=f*f;}count-=n;}return e;
 }
-void snapshot(juce::AudioProcessorEditor& e,const char* name){auto im=e.createComponentSnapshot(e.getLocalBounds());auto stream=juce::File::getCurrentWorkingDirectory().getChildFile(name).createOutputStream();juce::PNGImageFormat png;check(stream&&png.writeImageToStream(im,*stream),"snapshot");}
+void snapshot(juce::AudioProcessorEditor& e,const char* name){auto im=e.createComponentSnapshot(e.getLocalBounds());auto file=juce::File::getCurrentWorkingDirectory().getChildFile(name);file.deleteFile();auto stream=file.createOutputStream();juce::PNGImageFormat png;check(stream&&png.writeImageToStream(im,*stream),"snapshot");}
 }
 void runWorkbenchTests()
 {
@@ -32,7 +32,7 @@ void runWorkbenchTests()
     int seq=w.add("STEPSEQ",20,20);auto s=w.state();auto data=s.modules.back().data;data[2]=7;w.setData(seq,data);auto tree=w.save();auto doc=tree.createXml();Workbench seqCopy;check(seqCopy.restore(juce::ValueTree::fromXml(*doc))&&seqCopy.state().modules.back().data[2]==7,"pattern XML roundtrip");
     Workbench midiVoice;midiVoice.prepare(48000);int voice=midiVoice.add("FMVOICE",0,0),midiOut=midiVoice.add("OUT",300,0);midiVoice.connect({voice,0,midiOut,0});midiVoice.keyboardTarget=voice;midiVoice.playing=true;
     juce::AudioBuffer<float> onset(2,128);juce::MidiBuffer notes;notes.addEvent(juce::MidiMessage::noteOn(1,69,0.8f),64);midiVoice.render(onset,notes,nullptr);
-    for(int i=0;i<64;++i)check(onset.getSample(0,i)==0,"MIDI started before event offset");check(render(midiVoice)>0.001,"targeted MIDI voice silent");
+    for(int i=0;i<64;++i)check(onset.getSample(0,i)==0,"MIDI started before event offset");check(render(midiVoice)>0.001,"targeted MIDI voice silent");Workbench midiReload;check(midiReload.restore(midiVoice.save())&&midiReload.keyboardTarget.load()==voice,"saved MIDI target lost");
     // Every registered descriptor creates and processes its real DSP implementation.
     for(const auto& d:library())
     {
