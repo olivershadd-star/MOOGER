@@ -10,6 +10,11 @@ juce::String text(const std::string& s){return juce::String::fromUTF8(s.c_str())
 bool audioPort(const std::string& p){return p=="L"||p=="R"||p=="IN"||p=="OUT"||p=="SAW"||p=="SQR"||p=="TRI"||p=="SIN"||p=="MIX"||p=="WHITE"||p=="PINK"||p=="RED"||p=="AUX";}
 juce::Colour portColour(const std::string& p,const std::string& type={}){auto* d=definition(type);if(d&&((d->category=="Modulation"&&type!="VCA")||d->category=="Sequenceurs"))return (p=="TRIG"||p=="GATE")?juce::Colour(0xffe57487):juce::Colour(0xff70cbd0);return audioPort(p)?juce::Colour(0xffe6b35a):(p=="TRIG"||p=="GATE"?juce::Colour(0xffe57487):juce::Colour(0xff70cbd0));}
 const Module* module(const State& s,int id){for(auto& m:s.modules)if(m.id==id)return &m;return nullptr;}
+int textHeight(const juce::String& s,int width)
+{
+    juce::AttributedString a;a.setFont(juce::Font(juce::FontOptions(13)));a.append(s);
+    juce::TextLayout layout;layout.createLayout(a,float(width));return int(std::ceil(layout.getHeight()))+18;
+}
 struct Skin : juce::LookAndFeel_V4
 {
     Skin(){setColour(juce::TextButton::buttonColourId,panel);setColour(juce::TextButton::buttonOnColourId,juce::Colour(0xff566047));setColour(juce::TextButton::textColourOffId,ink);setColour(juce::Label::textColourId,ink);setColour(juce::ComboBox::backgroundColourId,panel);setColour(juce::ComboBox::textColourId,ink);setColour(juce::ComboBox::outlineColourId,line);setColour(juce::TextEditor::backgroundColourId,panel);setColour(juce::TextEditor::textColourId,ink);setColour(juce::TextEditor::outlineColourId,line);setColour(juce::ListBox::backgroundColourId,bg);setColour(juce::Slider::thumbColourId,accent);setColour(juce::Slider::trackColourId,accent);setColour(juce::Slider::backgroundColourId,line);setColour(juce::Slider::textBoxTextColourId,ink);setColour(juce::Slider::textBoxOutlineColourId,line);}
@@ -211,7 +216,7 @@ void WorkbenchEditor::Impl::inspect()
         message+="ENSUITE · UNE NOTE AU LIEU D'UN DRONE\n\nSTEPSEQ GATE → ADSR GATE ; ADSR ENV → VCA CV ; VCF OUT → VCA IN ; VCA OUT → OUT IN ; STEPSEQ PITCH → VCO PITCH.\n\nLa hauteur, le déclenchement et l'audio ont chacun leur câble.\n\nEXPLORER LA FM\n\nFMVOICE est une voix FM complète. Pour construire une FM avec deux VCO : la sortie SIN du premier va dans FM du second ; montez FMAMT sur le second, puis envoyez son MIX vers OUT.\n\nEFFETS\n\nInsérez DELAY, REVERB ou un effet Surge entre votre voix et OUT. Une prise L seule est généralement traitée comme une entrée mono ; raccordez R pour conserver la stéréo.";
     }
     const auto lessonText=message;
-    int helpHeight=std::max(180,int(explanation.length()/std::max(22,width/7))*19+110);help.setText(explanation,juce::dontSendNotification);help.setBounds(12,y,width-24,helpHeight);y+=helpHeight+16;
+    int helpHeight=std::max(180,textHeight(explanation,width-30));help.setText(explanation,juce::dontSendNotification);help.setBounds(12,y,width-24,helpHeight);y+=helpHeight+16;
     if(m&&!s.rear)
     {
         auto* d=definition(m->type);for(size_t p=0;p<d->parameters.size();++p)if(!d->parameters[p].hidden){auto k=std::make_unique<Control>(work,m->id,int(p),d->parameters[p],m->values[p]);inspector.addAndMakeVisible(*k);k->setBounds(12,y,width-24,58);y+=66;controls.push_back(std::move(k));}
@@ -224,7 +229,7 @@ void WorkbenchEditor::Impl::inspect()
                 auto b=std::make_unique<juce::TextButton>(juce::String(i+1));if(m->type=="STEPSEQ"){int gate=1+i*4;b->setToggleState(m->data[size_t(gate)]>0,juce::dontSendNotification);b->onClick=[this,id=m->id,gate]{auto s=work.state();if(auto* a=module(s,id)){auto d=a->data;d[size_t(gate)]=d[size_t(gate)]>0?0:1;work.setData(id,d);}};}else b->setEnabled(false);inspector.addAndMakeVisible(*b);b->setBounds(12,y,43,27);gates.push_back(std::move(b));y+=34;}
         }
     }
-    int guideHeight=lesson?std::max(200,int(lessonText.length()/std::max(22,width/7))*20+380):0;
+    int guideHeight=lesson?textHeight(lessonText,width-30):0;
     guide.setText(lessonText,juce::dontSendNotification);guide.setBounds(12,y,width-24,guideHeight);
     inspector.setSize(width,y+guideHeight+20);
 }
