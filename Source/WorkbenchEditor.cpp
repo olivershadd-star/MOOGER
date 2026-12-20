@@ -6,6 +6,7 @@ using namespace mooger::desk;
 namespace
 {
 const juce::Colour bg(0xff10151c), panel(0xff1a222e), line(0xff344154), ink(0xffeef0eb), muted(0xffa4b0bf), accent(0xffe6b35a);
+juce::String u(const char* s){return juce::String::fromUTF8(s);}
 juce::String text(const std::string& s){return juce::String::fromUTF8(s.c_str());}
 bool audioPort(const std::string& p){return p=="L"||p=="R"||p=="IN"||p=="OUT"||p=="SAW"||p=="SQR"||p=="TRI"||p=="SIN"||p=="MIX"||p=="WHITE"||p=="PINK"||p=="RED"||p=="AUX";}
 juce::Colour portColour(const std::string& p,const std::string& type={}){auto* d=definition(type);if(d&&((d->category=="Modulation"&&type!="VCA")||d->category=="Sequenceurs"))return (p=="TRIG"||p=="GATE")?juce::Colour(0xffe57487):juce::Colour(0xff70cbd0);return audioPort(p)?juce::Colour(0xffe6b35a):(p=="TRIG"||p=="GATE"?juce::Colour(0xffe57487):juce::Colour(0xff70cbd0));}
@@ -26,7 +27,7 @@ struct Control : juce::Component
     Control(Workbench& w,int id,int p,const Parameter& d,float v,bool compact=false)
     {
         moduleId=id;paramIndex=p;
-        label.setText(text(d.label)+(d.unit.empty()?juce::String():" · "+text(d.unit)),juce::dontSendNotification);label.setFont(compact?11.0f:12.0f);addAndMakeVisible(label);
+        label.setText(text(d.label)+(d.unit.empty()?juce::String():u(" · ")+text(d.unit)),juce::dontSendNotification);label.setFont(compact?11.0f:12.0f);addAndMakeVisible(label);
         if(!d.choices.empty())
         {
             for(size_t i=0;i<d.choices.size();++i)choice.addItem(text(d.choices[i]),int(i)+1);
@@ -37,7 +38,7 @@ struct Control : juce::Component
         {
             double interval=d.steps>1?(d.maximum-d.minimum)/double(d.steps-1):0.0;
             slider.setRange(d.minimum,d.maximum,interval);if(d.minimum>0&&d.maximum/d.minimum>=20)slider.setSkewFactorFromMidPoint(std::sqrt(d.minimum*d.maximum));
-            slider.setValue(v,juce::dontSendNotification);slider.setSliderStyle(compact?juce::Slider::RotaryHorizontalVerticalDrag:juce::Slider::LinearHorizontal);slider.setTextBoxStyle(juce::Slider::TextBoxRight,false,compact?48:76,22);slider.setNumDecimalPlacesToDisplay(d.steps>1?0:3);
+            slider.setValue(v,juce::dontSendNotification);slider.setSliderStyle(compact?juce::Slider::RotaryHorizontalVerticalDrag:juce::Slider::LinearHorizontal);slider.setTextBoxStyle(juce::Slider::TextBoxRight,false,compact?48:76,22);slider.setNumDecimalPlacesToDisplay(d.steps>1||d.maximum>100?0:3);
             slider.onDragStart=[&w]{w.checkpoint();};slider.onValueChange=[&w,id,p,this]{w.setValue(id,p,float(slider.getValue()));};
             // Rebuilding a preset/engine is deferred until the gesture ends.
             if(d.rebuild){slider.onValueChange=nullptr;slider.onDragEnd=[&w,id,p,this]{w.setValue(id,p,float(slider.getValue()));};}
@@ -52,7 +53,7 @@ struct WorkbenchEditor::Impl : juce::Timer, juce::ListBoxModel
     struct Canvas;struct Card;
     WorkbenchEditor& editor;ANKSModularProcessor& processor;Workbench& work;
     Skin skin;juce::TooltipWindow tips {&editor,650};
-    juce::TextButton add{"POSER"},fresh{"NOUVEAU"},undo{"ANNULER"},save{"ENREGISTRER"},open{"OUVRIR"},flip{"FACE ARRIERE"},play{"ECOUTER"},learn{"APPRENDRE"},minus{"−"},plus{"+"};
+    juce::TextButton add{"POSER"},fresh{"NOUVEAU"},undo{"ANNULER"},save{"ENREGISTRER"},open{"OUVRIR"},flip{"FACE ARRIERE"},play{"ECOUTER"},learn{"APPRENDRE"},minus{u("−")},plus{"+"};
     juce::TextEditor search;juce::ComboBox category;juce::ListBox bank;juce::Viewport viewport,details;
     juce::Label title,bankTitle,status,bpmLabel,volumeLabel,infoTitle,help,guide;
     juce::Slider bpm,volume;
@@ -78,7 +79,7 @@ struct WorkbenchEditor::Impl : juce::Timer, juce::ListBoxModel
 struct WorkbenchEditor::Impl::Card : juce::Component
 {
     Canvas& canvas;Impl& host;Module m;bool rear=false;juce::Point<int> start;
-    juce::TextButton remove{"×"},copy{"2×"},trigger{"IMPULSION"},midi{"MIDI"};
+    juce::TextButton remove{u("×")},copy{u("2×")},trigger{"IMPULSION"},midi{"MIDI"};
     std::vector<std::unique_ptr<Control>> knobs;
     Card(Canvas&,Impl&,const Module&,bool);
     juce::Point<float> socket(bool output,int p)const{return {output?float(getWidth()-14):14.0f,75.0f+float(p)*23.0f};}
@@ -103,7 +104,7 @@ struct WorkbenchEditor::Impl::Canvas : juce::Component,juce::DragAndDropTarget
     void paint(juce::Graphics& g)override
     {
         g.fillAll(bg);g.setColour(juce::Colour(0xff27303c));for(int x=20;x<getWidth();x+=24)for(int y=20;y<getHeight();y+=24)g.fillRect(x,y,1,1);
-        if(s.modules.empty()){g.setColour(ink);g.setFont(28);g.drawText("Votre laboratoire commence ici.",50,60,650,42,juce::Justification::left);g.setFont(16);g.setColour(muted);g.drawText("Glissez un module depuis la bibliothèque.",50,112,650,30,juce::Justification::left);g.drawText("APPRENDRE vous accompagne, un branchement à la fois.",50,145,700,30,juce::Justification::left);}
+        if(s.modules.empty()){g.setColour(ink);g.setFont(28);g.drawText("Votre laboratoire commence ici.",50,60,650,42,juce::Justification::left);g.setFont(16);g.setColour(muted);g.drawText(u("Glissez un module depuis la bibliothèque."),50,112,650,30,juce::Justification::left);g.drawText(u("APPRENDRE vous accompagne, un branchement à la fois."),50,145,700,30,juce::Justification::left);}
     }
     void paintOverChildren(juce::Graphics& g)override
     {
@@ -114,7 +115,7 @@ struct WorkbenchEditor::Impl::Canvas : juce::Component,juce::DragAndDropTarget
     }
     void wire(int id,bool out,int p,juce::Point<float> at)
     {
-        if(out){source=id;port=p;mouse=at;host.status.setText("Choisissez une entrée. Échap annule le câble.",juce::dontSendNotification);}
+        if(out){source=id;port=p;mouse=at;host.status.setText(u("Choisissez une entrée. Échap annule le câble."),juce::dontSendNotification);}
         else if(source>=0){host.work.connect({source,port,id,p});source=port=-1;host.refresh();}
         else{host.work.disconnect(id,p);host.refresh();}repaint();
     }
@@ -125,11 +126,11 @@ WorkbenchEditor::Impl::Card::Card(Canvas& c,Impl& h,const Module& mod,bool r):ca
 {
     setComponentID("workbench-module-"+juce::String(m.id));
     for(auto* b:{&remove,&copy})addAndMakeVisible(b);
-    remove.setTooltip("Retirer ce module et ses câbles");copy.setTooltip("Dupliquer les réglages, sans les câbles");
+    remove.setTooltip(u("Retirer ce module et ses câbles"));copy.setTooltip(u("Dupliquer les réglages, sans les câbles"));
     remove.onClick=[this]{host.work.remove(m.id);};copy.onClick=[this]{host.work.duplicate(m.id);};
     if(!rear)
     {
-        addAndMakeVisible(trigger);addAndMakeVisible(midi);trigger.onClick=[this]{host.work.impulse=m.id;host.work.playing=true;};midi.onClick=[this]{host.work.keyboardTarget=m.id;host.select(m.id);};midi.setTooltip("Les notes MIDI pilotent les prises PITCH / GATE / TRIG non câblées de ce module");
+        addAndMakeVisible(trigger);addAndMakeVisible(midi);trigger.onClick=[this]{host.work.impulse=m.id;host.work.playing=true;};midi.onClick=[this]{host.work.keyboardTarget=m.id;host.select(m.id);};midi.setTooltip(u("Les notes MIDI pilotent les prises PITCH / GATE / TRIG non câblées de ce module"));
         auto* d=definition(m.type);int n=0;for(size_t i=0;i<d->parameters.size()&&n<4;++i)if(!d->parameters[i].hidden){auto k=std::make_unique<Control>(host.work,m.id,int(i),d->parameters[i],m.values[i],true);addAndMakeVisible(*k);knobs.push_back(std::move(k));++n;}
     }
 }
@@ -147,7 +148,7 @@ void WorkbenchEditor::Impl::Card::mouseDown(const juce::MouseEvent& e)
     {
         juce::PopupMenu menu;menu.addItem(1,"Dupliquer");menu.addItem(2,"Retirer");
         int row=host.bank.getSelectedRow();const bool can=row>=0&&row<int(host.filtered.size());
-        menu.addItem(3,can?("Remplacer par "+text(host.filtered[size_t(row)]->type)):"Choisissez un type dans la bibliothèque",can);
+        menu.addItem(3,can?("Remplacer par "+text(host.filtered[size_t(row)]->type)):u("Choisissez un type dans la bibliothèque"),can);
         juce::Component::SafePointer<WorkbenchEditor> safe(&host.editor);int id=m.id;
         menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this),[safe,id](int result){if(!safe||!safe->impl)return;auto& h=*safe->impl;if(result==1)h.work.duplicate(id);if(result==2)h.work.remove(id);if(result==3){int r=h.bank.getSelectedRow();if(r>=0&&r<int(h.filtered.size()))h.work.replace(id,h.filtered[size_t(r)]->type);}h.refresh();});return;
     }
@@ -173,47 +174,47 @@ WorkbenchEditor::Impl::Impl(WorkbenchEditor& e,ANKSModularProcessor& p):editor(e
     details.setViewedComponent(&inspector,false);inspector.addAndMakeVisible(infoTitle);inspector.addAndMakeVisible(help);inspector.addAndMakeVisible(guide);details.setScrollBarsShown(true,false);
     viewport.setViewedComponent(canvas.get(),false);viewport.setScrollBarsShown(true,true);
     title.setText("MOOGER  /  ATELIER MODULAIRE",juce::dontSendNotification);title.setFont(20);title.setColour(juce::Label::textColourId,accent);
-    bankTitle.setText(juce::String(int(library().size()))+" MODULES · BIBLIOTHÈQUE",juce::dontSendNotification);bankTitle.setFont(12);
+    bankTitle.setText(juce::String(int(library().size()))+u(" MODULES · BIBLIOTHÈQUE"),juce::dontSendNotification);bankTitle.setFont(12);
     category.addItem("Toutes les fonctions",1);int i=2;for(auto* name:{"Sequenceurs","Sources","Batteries","Filtres","Modulation","Effets","Sortie"})category.addItem(name,i++);category.setSelectedId(1);category.onChange=[this]{filter();};
-    search.setTextToShowWhenEmpty("Rechercher un module…",muted);search.onTextChange=[this]{filter();};bank.setModel(this);bank.setRowHeight(44);bank.setMultipleSelectionEnabled(false);bank.setComponentID("workbench-library");filter();
+    search.setTextToShowWhenEmpty(u("Rechercher un module…"),muted);search.onTextChange=[this]{filter();};bank.setModel(this);bank.setRowHeight(44);bank.setMultipleSelectionEnabled(false);bank.setComponentID("workbench-library");filter();
     add.onClick=[this]{int row=bank.getSelectedRow();if(row>=0&&row<int(filtered.size())){auto pos=viewport.getViewPosition();addType(filtered[size_t(row)]->type,float(pos.x)/zoom+50,float(pos.y)/zoom+60);}};
     fresh.onClick=[this]{work.clear();selected=-1;refresh();};undo.onClick=[this]{work.undo();refresh();};save.onClick=[this]{file(true);};open.onClick=[this]{file(false);};
     flip.onClick=[this]{work.setRear(!work.state().rear);refresh();};play.onClick=[this]{work.playing=!work.playing.load();};learn.onClick=[this]{lesson=!lesson;inspect();};
     auto zoomTo=[this](float z){zoom=std::clamp(z,0.5f,1.5f);canvas->setTransform(juce::AffineTransform::scale(zoom));viewport.resized();};minus.onClick=[this,zoomTo]{zoomTo(zoom-0.1f);};plus.onClick=[this,zoomTo]{zoomTo(zoom+0.1f);};
     bpmLabel.setText("TEMPO",juce::dontSendNotification);volumeLabel.setText("SORTIE",juce::dontSendNotification);bpm.setRange(20,300,1);bpm.setValue(work.tempo.load());bpm.setSliderStyle(juce::Slider::LinearHorizontal);bpm.setTextBoxStyle(juce::Slider::TextBoxRight,false,45,22);bpm.onValueChange=[this]{work.tempo=float(bpm.getValue());};
     volume.setRange(0,1,0.001);volume.setValue(work.volume.load());volume.setSliderStyle(juce::Slider::LinearHorizontal);volume.setTextBoxStyle(juce::Slider::NoTextBox,false,0,0);volume.onValueChange=[this]{work.volume=float(volume.getValue());};
-    status.setFont(12);status.setColour(juce::Label::textColourId,muted);status.setText("Déposez un module. Rien ne se câble sans votre geste.",juce::dontSendNotification);infoTitle.setFont(17);guide.setFont(13);guide.setJustificationType(juce::Justification::topLeft);guide.setColour(juce::Label::textColourId,muted);help.setFont(13);help.setJustificationType(juce::Justification::topLeft);help.setColour(juce::Label::textColourId,muted);
+    status.setFont(12);status.setColour(juce::Label::textColourId,muted);status.setText(u("Déposez un module. Rien ne se câble sans votre geste."),juce::dontSendNotification);infoTitle.setFont(17);guide.setFont(13);guide.setJustificationType(juce::Justification::topLeft);guide.setColour(juce::Label::textColourId,muted);help.setFont(13);help.setJustificationType(juce::Justification::topLeft);help.setColour(juce::Label::textColourId,muted);
     refresh();startTimerHz(12);
 }
 void WorkbenchEditor::Impl::filter(){filtered.clear();auto needle=search.getText();for(auto& d:library())if((category.getSelectedId()==1||text(d.category)==category.getText())&&(needle.isEmpty()||(text(d.type)+" "+text(d.help)+" "+text(d.origin)).containsIgnoreCase(needle)))filtered.push_back(&d);bank.updateContent();bank.repaint();}
 void WorkbenchEditor::Impl::listBoxItemDoubleClicked(int i,const juce::MouseEvent&){if(i>=0&&i<int(filtered.size())){auto p=viewport.getViewPosition();addType(filtered[size_t(i)]->type,float(p.x)/zoom+50,float(p.y)/zoom+60);}}
-void WorkbenchEditor::Impl::addType(const std::string& type,float x,float y){selected=work.add(type,x,y);if(selected<0)status.setText("Capacité atteinte : 64 modules, dont 4 moteurs complets MS1/RESO au maximum.",juce::dontSendNotification);else status.setText(text(type)+" prêt. Sélectionnez-le pour lire son rôle et régler ses paramètres.",juce::dontSendNotification);refresh();}
+void WorkbenchEditor::Impl::addType(const std::string& type,float x,float y){selected=work.add(type,x,y);if(selected<0)status.setText(u("Capacité atteinte : 64 modules, dont 4 moteurs complets MS1/RESO au maximum."),juce::dontSendNotification);else status.setText(text(type)+u(" prêt. Sélectionnez-le pour lire son rôle et régler ses paramètres."),juce::dontSendNotification);refresh();}
 void WorkbenchEditor::Impl::select(int id){if(selected!=id){selected=id;inspect();canvas->repaint();}}
 void WorkbenchEditor::Impl::refresh(){seen=work.revision.load();canvas->sync();if(!module(canvas->s,selected))selected=-1;flip.setButtonText(canvas->s.rear?"FACE AVANT":"FACE ARRIERE");inspect();}
-void WorkbenchEditor::Impl::timerCallback(){if(seen!=work.revision.load())refresh();auto model=work.state();for(auto& c:controls)c->sync(model);for(auto& card:canvas->cards)for(auto& c:card->knobs)c->sync(model);play.setButtonText(work.playing.load()?"ARRÊTER":"ECOUTER");play.setToggleState(work.playing.load(),juce::dontSendNotification);editor.repaint(0,editor.getHeight()-35,editor.getWidth(),35);}
+void WorkbenchEditor::Impl::timerCallback(){if(seen!=work.revision.load())refresh();auto model=work.state();for(auto& c:controls)c->sync(model);for(auto& card:canvas->cards)for(auto& c:card->knobs)c->sync(model);play.setButtonText(work.playing.load()?u("ARRÊTER"):"ECOUTER");play.setToggleState(work.playing.load(),juce::dontSendNotification);editor.repaint(0,editor.getHeight()-35,editor.getWidth(),35);}
 void WorkbenchEditor::Impl::inspect()
 {
     controls.clear();steps.clear();gates.clear();auto s=work.state();auto* m=module(s,selected);int width=std::max(230,details.getWidth()-18);infoTitle.setBounds(12,12,width-24,28);int y=50;
     juce::String message;
     if(m){auto* d=definition(m->type);infoTitle.setText(text(d->type)+"  #"+juce::String(m->id),juce::dontSendNotification);message=text(d->help)+"\n\nOrigine : "+text(d->origin)+"\n\n";
-        if(s.rear){message+="ENTRÉES\n";for(auto& p:d->inputs)message+="• "+text(p)+"\n";message+="\nSORTIES\n";for(auto& p:d->outputs)message+="• "+text(p)+"\n";message+="\nCliquez une sortie puis une entrée, ou tirez un câble. Cliquez une entrée seule pour la débrancher. Orange : audio ; rose : gate/déclenchement ; bleu : hauteur/modulation.\n\nPITCH : une unité représente une octave. Les branchements expérimentaux sont autorisés.";}
-        else message+="Réglez les commandes ci-dessous. Retournez le plan pour câbler. MIDI affecte le clavier à ce module ; IMPULSION déclenche ses prises non câblées.";
-    }else{infoTitle.setText("CONSTRUIRE UN SON",juce::dontSendNotification);message="Un module est une fonction. Un oscillateur crée une vibration, un filtre change son timbre et un VCA règle son amplitude. Les câbles définissent le trajet.\n\nLe plan est vide au départ. Glissez les modules, puis déplacez-les par leur titre. Aucun générateur ne choisit votre instrument à votre place.";}
+        if(s.rear){message+=u("ENTRÉES\n");for(auto& p:d->inputs)message+=u("• ")+text(p)+"\n";message+="\nSORTIES\n";for(auto& p:d->outputs)message+=u("• ")+text(p)+"\n";message+=u("\nCliquez une sortie puis une entrée, ou tirez un câble. Cliquez une entrée seule pour la débrancher. Orange : audio ; rose : gate/déclenchement ; bleu : hauteur/modulation.\n\nPITCH : une unité représente une octave. Les branchements expérimentaux sont autorisés.");}
+        else message+=u("Réglez les commandes ci-dessous. Retournez le plan pour câbler. MIDI affecte le clavier à ce module ; IMPULSION déclenche ses prises non câblées.");
+    }else{infoTitle.setText("CONSTRUIRE UN SON",juce::dontSendNotification);message=u("Un module est une fonction. Un oscillateur crée une vibration, un filtre change son timbre et un VCA règle son amplitude. Les câbles définissent le trajet.\n\nLe plan est vide au départ. Glissez les modules, puis déplacez-les par leur titre. Aucun générateur ne choisit votre instrument à votre place.");}
     const auto explanation=message;
     message.clear();
     if(lesson)
     {
         auto typeId=[&](const char* t){for(auto& a:s.modules)if(a.type==t)return a.id;return -1;};
         auto linked=[&](const char* a,int o,const char* b,int in){for(auto& w:s.wires){auto* x=module(s,w.source);auto* z=module(s,w.destination);if(x&&z&&x->type==a&&z->type==b&&w.output==o&&w.input==in)return true;}return false;};
-        auto step=[&](bool done,const juce::String& t){return juce::String(done?"✓ ":"○ ")+t+"\n\n";};
-        message+="\n\nPARCOURS 1 · PREMIÈRE VIBRATION\n\n";
+        auto step=[&](bool done,const juce::String& t){return juce::String(done?u("✓ "):u("○ "))+t+"\n\n";};
+        message+=u("\n\nPARCOURS 1 · PREMIÈRE VIBRATION\n\n");
         message+=step(typeId("VCO")>0,"1. Posez un VCO : il produit une onde continue.");
         message+=step(typeId("OUT")>0,"2. Posez OUT : c'est votre sortie vers le son du logiciel.");
-        message+=step(linked("VCO",4,"OUT",0),"3. Face arrière : VCO MIX → OUT IN. Cliquez ECOUTER.");
-        message+="PARCOURS 2 · SCULPTER\n\n";
-        message+=step(linked("VCO",4,"VCF",0)&&linked("VCF",0,"OUT",0),"4. Ajoutez VCF entre les deux : VCO MIX → VCF IN, puis VCF OUT → OUT IN. Le filtre retire des fréquences.");
-        message+=step(linked("LFO",0,"VCF",1),"5. Posez LFO : LFO OUT → VCF CV. Le timbre bouge tout seul ; CVAMT règle la profondeur.");
-        message+="ENSUITE · UNE NOTE AU LIEU D'UN DRONE\n\nSTEPSEQ GATE → ADSR GATE ; ADSR ENV → VCA CV ; VCF OUT → VCA IN ; VCA OUT → OUT IN ; STEPSEQ PITCH → VCO PITCH.\n\nLa hauteur, le déclenchement et l'audio ont chacun leur câble.\n\nEXPLORER LA FM\n\nFMVOICE est une voix FM complète. Pour construire une FM avec deux VCO : la sortie SIN du premier va dans FM du second ; montez FMAMT sur le second, puis envoyez son MIX vers OUT.\n\nEFFETS\n\nInsérez DELAY, REVERB ou un effet Surge entre votre voix et OUT. Une prise L seule est généralement traitée comme une entrée mono ; raccordez R pour conserver la stéréo.";
+        message+=step(linked("VCO",4,"OUT",0),u("3. Face arrière : VCO MIX → OUT IN. Cliquez ECOUTER."));
+        message+=u("PARCOURS 2 · SCULPTER\n\n");
+        message+=step(linked("VCO",4,"VCF",0)&&linked("VCF",0,"OUT",0),u("4. Ajoutez VCF entre les deux : VCO MIX → VCF IN, puis VCF OUT → OUT IN. Le filtre retire des fréquences."));
+        message+=step(linked("LFO",0,"VCF",1),u("5. Posez LFO : LFO OUT → VCF CV. Le timbre bouge tout seul ; CVAMT règle la profondeur."));
+        message+=u("ENSUITE · UNE NOTE AU LIEU D'UN DRONE\n\nSTEPSEQ GATE → ADSR GATE ; ADSR ENV → VCA CV ; VCF OUT → VCA IN ; VCA OUT → OUT IN ; STEPSEQ PITCH → VCO PITCH.\n\nLa hauteur, le déclenchement et l'audio ont chacun leur câble.\n\nEXPLORER LA FM\n\nFMVOICE est une voix FM complète. Pour construire une FM avec deux VCO : la sortie SIN du premier va dans FM du second ; montez FMAMT sur le second, puis envoyez son MIX vers OUT.\n\nEFFETS\n\nInsérez DELAY, REVERB ou un effet Surge entre votre voix et OUT. Une prise L seule est généralement traitée comme une entrée mono ; raccordez R pour conserver la stéréo.");
     }
     const auto lessonText=message;
     int helpHeight=std::max(180,textHeight(explanation,width-30));help.setText(explanation,juce::dontSendNotification);help.setBounds(12,y,width-24,helpHeight);y+=helpHeight+16;
@@ -236,7 +237,7 @@ void WorkbenchEditor::Impl::inspect()
 void WorkbenchEditor::Impl::file(bool writing)
 {
     chooser=std::make_unique<juce::FileChooser>(writing?"Enregistrer l'atelier":"Ouvrir un atelier",juce::File(),"*.mooger");juce::Component::SafePointer<WorkbenchEditor> safe(&editor);
-    chooser->launchAsync(writing?(juce::FileBrowserComponent::saveMode|juce::FileBrowserComponent::canSelectFiles|juce::FileBrowserComponent::warnAboutOverwriting):(juce::FileBrowserComponent::openMode|juce::FileBrowserComponent::canSelectFiles),[safe,writing](const juce::FileChooser& f){if(!safe||!safe->impl)return;auto file=f.getResult();if(file==juce::File())return;auto& h=*safe->impl;if(writing){if(auto xml=h.work.save().createXml())if(!file.withFileExtension("mooger").replaceWithText(xml->toString()))h.status.setText("Impossible d'écrire ce fichier.",juce::dontSendNotification);}else{auto xml=file.getSize()<4000000?juce::XmlDocument::parse(file):nullptr;if(!xml||!h.work.restore(juce::ValueTree::fromXml(*xml)))h.status.setText("Fichier d'atelier invalide. Le plan actuel est conservé.",juce::dontSendNotification);else{h.bpm.setValue(h.work.tempo.load(),juce::dontSendNotification);h.volume.setValue(h.work.volume.load(),juce::dontSendNotification);h.refresh();}}});
+    chooser->launchAsync(writing?(juce::FileBrowserComponent::saveMode|juce::FileBrowserComponent::canSelectFiles|juce::FileBrowserComponent::warnAboutOverwriting):(juce::FileBrowserComponent::openMode|juce::FileBrowserComponent::canSelectFiles),[safe,writing](const juce::FileChooser& f){if(!safe||!safe->impl)return;auto file=f.getResult();if(file==juce::File())return;auto& h=*safe->impl;if(writing){if(auto xml=h.work.save().createXml())if(!file.withFileExtension("mooger").replaceWithText(xml->toString()))h.status.setText(u("Impossible d'écrire ce fichier."),juce::dontSendNotification);}else{auto xml=file.getSize()<4000000?juce::XmlDocument::parse(file):nullptr;if(!xml||!h.work.restore(juce::ValueTree::fromXml(*xml)))h.status.setText(u("Fichier d'atelier invalide. Le plan actuel est conservé."),juce::dontSendNotification);else{h.bpm.setValue(h.work.tempo.load(),juce::dontSendNotification);h.volume.setValue(h.work.volume.load(),juce::dontSendNotification);h.refresh();}}});
 }
 WorkbenchEditor::WorkbenchEditor(ANKSModularProcessor& p):AudioProcessorEditor(p),impl(std::make_unique<Impl>(*this,p)){setResizable(true,true);setResizeLimits(1100,720,2400,1600);setSize(1500,940);setWantsKeyboardFocus(true);}
 WorkbenchEditor::~WorkbenchEditor()=default;
