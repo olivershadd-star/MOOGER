@@ -57,6 +57,7 @@ bool buttonVisible (juce::AudioProcessorEditor& editor, const char* text)
 }
 
 void runFreeRackTests();
+void runWorkbenchTests();
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
@@ -173,5 +174,6 @@ int main()
     editor->setSize (784, 665);
     saveImage (*editor, "MOOGER-rack-small.png");
     runFreeRackTests();
+    runWorkbenchTests();
     std::cout << "PASS: JUCE 3 rates x 4 block sizes, CV/percussion state, V0.3/V0.4 migration, HIT/SAMPLE, panel switching and editor previews\n";
 }

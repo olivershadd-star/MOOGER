@@ -1,3 +1,4 @@
+#include "WorkbenchEditor.h"
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "FreeRackEditor.h"
@@ -112,6 +113,7 @@ ANKSModularProcessor::ANKSModularProcessor()
 {
     resetPatch();
     initializeRack();
+    workbenchEnabled.store(true);
 }
 
 void ANKSModularProcessor::prepareToPlay (double sampleRate, int)
@@ -119,6 +121,7 @@ void ANKSModularProcessor::prepareToPlay (double sampleRate, int)
     currentSampleRate = std::max (8000.0, sampleRate);
     engine.prepare (currentSampleRate);
     rackEngine.prepare (currentSampleRate);
+    workbench.prepare (currentSampleRate);
     activeStep.store (-1, std::memory_order_relaxed);
     activeDrumStep.store (-1, std::memory_order_relaxed);
     drumTriggerRequested.store (false, std::memory_order_relaxed);
@@ -215,6 +218,7 @@ anks::Parameters ANKSModularProcessor::readParameters() const noexcept
 void ANKSModularProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals guard;
+    if (isWorkbench()) { workbench.render(audio, midi, getPlayHead()); return; }
     if (isFreeRack())
     {
         mooger::RackState incoming;
@@ -294,7 +298,13 @@ void ANKSModularProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::
 void ANKSModularProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
     juce::ValueTree root ("ANKSModularState");
-    root.setProperty ("version", 6, nullptr);
+    root.setProperty ("version", isWorkbench() ? 7 : 6, nullptr);
+    if (isWorkbench())
+    {
+        root.addChild(workbench.save(), -1, nullptr);
+        if (auto xml = root.createXml()) juce::AudioProcessor::copyXmlToBinary(*xml, dest);
+        return;
+    }
     root.addChild (parameters.copyState(), -1, nullptr);
     juce::ValueTree patch ("PatchCables");
     const auto r = getRoutes();
@@ -312,6 +322,12 @@ void ANKSModularProcessor::setStateInformation (const void* data, int bytes)
         if (! root.hasType ("ANKSModularState")) return;
         const auto freeRack = root.getChildWithName ("FreeRack");
         const int version = root.getProperty ("version", 5);
+        if (version == 7)
+        {
+            if (workbench.restore(root.getChildWithName("Workbench"))) workbenchEnabled.store(true);
+            return;
+        }
+        if (version > 7) return;
         mooger::RackState parsed;
         if (version >= 6 && ! parseRackTree (freeRack, parsed)) return;
         auto parameterTree = root.getChildWithName ("Parameters");
@@ -346,11 +362,13 @@ void ANKSModularProcessor::setStateInformation (const void* data, int bytes)
                 if (srcValue < anks::portCount) connect (static_cast<anks::Port> (srcValue), dst);
             }
         }
+        workbenchEnabled.store(false);
         if (version >= 6) restoreRack (freeRack);
         else setLegacyMode();
     }
 }
 
 juce::AudioProcessorEditor* ANKSModularProcessor::createEditor()
-{ return isFreeRack() ? static_cast<juce::AudioProcessorEditor*> (new FreeRackEditor (*this)) : new ANKSModularEditor (*this); }
+{ if (isWorkbench()) return new WorkbenchEditor(*this);
+  return isFreeRack() ? static_cast<juce::AudioProcessorEditor*> (new FreeRackEditor (*this)) : new ANKSModularEditor (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ANKSModularProcessor(); }

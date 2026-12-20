@@ -2,6 +2,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "SynthEngine.h"
 #include "RackEngine.h"
+#include "Workbench.h"
 #include <array>
 #include <atomic>
 
@@ -21,7 +22,7 @@ public:
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return isFreeRack() ? 180.0 : 6.0; }
+    double getTailLengthSeconds() const override { return (isWorkbench() || isFreeRack()) ? 180.0 : 6.0; }
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
     void setCurrentProgram (int) override {}
@@ -47,7 +48,9 @@ public:
     juce::AudioProcessorValueTreeState parameters;
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     bool isFreeRack() const noexcept { return freeRackEnabled.load (std::memory_order_acquire); }
-    void setLegacyMode() noexcept { freeRackEnabled.store (false, std::memory_order_release); }
+    bool isWorkbench() const noexcept { return workbenchEnabled.load(); }
+    mooger::desk::Workbench workbench;
+    void setLegacyMode() noexcept { workbenchEnabled.store(false); freeRackEnabled.store (false, std::memory_order_release); }
     void newFreeRack (int preset = 1);
     mooger::RackState rackState() const;
     int addRackModule (mooger::Type, int column = -1, int row = -1);
@@ -88,6 +91,7 @@ private:
     std::array<std::array<std::atomic<float>*, mooger::maxParameters>, mooger::maxModules> rackRaw {};
     std::array<std::array<juce::RangedAudioParameter*, mooger::maxParameters>, mooger::maxModules> rackObjects {};
     std::array<std::atomic<int>, mooger::maxModules> rackSteps {};
+    std::atomic<bool> workbenchEnabled {true};
     std::atomic<bool> freeRackEnabled {true};
     std::atomic<std::uint32_t> rackTriggers {0};
     std::uint64_t rackRevision = 1, rackGeneration = 1;

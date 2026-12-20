@@ -31,10 +31,12 @@ void ANKSModularProcessor::installRackValues (const mooger::RackState& state)
 }
 void ANKSModularProcessor::newFreeRack (int preset)
 {
+    workbenchEnabled.store(false);
     const juce::ScopedLock guard (rackLock);
     rackModel = preset == 0 ? mooger::RackState {} : mooger::initialRack (preset == 2);
     rackModel.generation = ++rackGeneration;
-    installRackValues (rackModel); publishRackLocked(); freeRackEnabled.store (true, std::memory_order_release);
+    installRackValues (rackModel); publishRackLocked(); workbenchEnabled.store(false);
+    freeRackEnabled.store (true, std::memory_order_release);
 }
 mooger::RackState ANKSModularProcessor::rackState() const
 {

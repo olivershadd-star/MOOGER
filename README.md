@@ -1,9 +1,9 @@
 <div align="center">
 
 # ANKS LABS / MOOGER
-### FREE MODULAR RACK · FRONT / BACK · AUDIO + CV
+### 84 MODULES · FREE WORKSPACE · LEARN MODULAR
 
-![Status](https://img.shields.io/badge/STATUS-PROTOTYPE_V0.6-EF343E?style=for-the-badge&labelColor=10151E)
+![Status](https://img.shields.io/badge/STATUS-PROTOTYPE_V0.7-EF343E?style=for-the-badge&labelColor=10151E)
 ![Audio](https://img.shields.io/badge/AUDIO-DEVELOPMENT-19B9FF?style=for-the-badge&labelColor=10151E)
 
 **BUILD. BREAK. REWIRE. LISTEN.**
@@ -30,99 +30,75 @@
 
 ---
 
-## 01 // LE PROJET
+## MOOGER V0.7 — l’atelier modulaire
 
-**MOOGER V0.6** est un rack modulaire natif C++/JUCE. Chaque module vient d'une banque intégrée et devient une instance indépendante : on peut ajouter, dupliquer, retirer, remplacer et déplacer ses modules, puis définir le trajet du son avec les câbles.
+MOOGER ouvre un **plan de travail vide**. Choisissez vos modules dans la bibliothèque à gauche, posez-les où vous voulez et construisez vous-même le trajet du son. L’inspecteur explique chaque module ; **APPRENDRE** affiche un parcours progressif qui coche les premiers branchements réalisés.
 
-**RETOURNER LE RACK** bascule entre deux faces des mêmes machines : commandes à l'avant, prises et câbles à l'arrière. Le changement de face ne modifie ni le son, ni le patch, ni la disposition.
+Les **84 types de modules de RANDOMIZER X** sont intégrés avec leurs véritables moteurs, leurs réglages et leurs prises. Le générateur de morceaux, les recettes et l’arrangeur ne sont pas importés. Les modes et presets internes ne sont pas comptés séparément : Plaits compte pour un module et propose 24 moteurs.
 
-La V0.6 est une version de développement. Voir TESTS.md pour les vérifications effectuées ; le chargement, l'écoute et l'ergonomie dans Ableton restent à vérifier sur une machine équipée du DAW.
+| Fonction | Types |
+|---|---:|
+| Séquenceurs / horloge | 8 |
+| Sources sonores | 16 |
+| Batteries | 6 |
+| Filtres | 6 |
+| Modulation / VCA | 6 |
+| Effets | 41 |
+| Sortie | 1 |
+| **Total** | **84** |
 
-## 02 // CONSTRUIRE SON RACK
+Le catalogue consultable est dans [Library/workbench-modules.json](Library/workbench-modules.json). Les moteurs sont compilés dans le plugin ; aucune connexion Internet n’est nécessaire à l’utilisation.
 
-1. Dans le menu de départ, choisir **Rack vide**, **Initial séquenceur** ou **Initial MIDI**, puis **CRÉER**. Le rack vide est silencieux.
-2. Prendre un type dans la **BANQUE DE MODULES** et le glisser dans le rack, ou double-cliquer son nom / cliquer **AJOUTER**. Plusieurs exemplaires du même type sont autorisés.
-3. Déplacer une machine en glissant son en-tête. Les emplacements s'échangent si l'on dépose un module sur un autre.
-4. **2x** duplique les réglages dans une instance indépendante, sans recopier les câbles. **X** retire le module et ses câbles. Pour remplacer une machine : sélectionner son en-tête, choisir un type dans la banque, puis **REMPLACER**. Les numéros de prises encore valides sont conservés ; leur sens peut changer avec le nouveau type.
-5. Cliquer **RETOURNER LE RACK**. Choisir une sortie, puis une entrée, ou glisser directement entre les prises. Cliquer une entrée seule retire son câble. Une sortie peut alimenter plusieurs entrées.
-6. Retourner à l'avant pour accéder aux réglages. Le bouton **SEQ RUN / STOP** commande les séquenceurs et les percussions internes ; les oscillateurs et LFO restent continus, comme dans un modulaire. Le volume du module SORTIE AUDIO contrôle le niveau final.
-7. **ENREGISTRER / OUVRIR** conserve le rack complet dans un fichier `.mooger`. Modules, réglages, positions et connexions sont aussi enregistrés dans le projet du DAW.
+## Construire sa première vibration
 
-Un VCO et un séquenceur ne sont pas la même fonction : le VCO produit la vibration ; le séquenceur fournit les hauteurs et les gates qui le commandent.
+1. Glissez **VCO** depuis la bibliothèque, puis **OUT**. Double-cliquer ou **POSER** place le module dans la zone visible.
+2. Cliquez **FACE ARRIERE**. Cliquez la sortie **MIX** de VCO puis l’entrée **IN** de OUT, ou tirez un câble entre les deux.
+3. Cliquez **ECOUTER**, puis revenez en face avant. Le VCO crée l’onde ; OUT l’envoie à la sortie du plugin. Le niveau général commence à 20 %.
+4. Ajoutez **VCF**. Raccordez `VCO MIX → VCF IN`, puis `VCF OUT → OUT IN`. La nouvelle connexion remplace l’ancienne sur OUT IN. Tournez CUTOFF pour entendre le filtre.
+5. Ajoutez **LFO**, raccordez `LFO OUT → VCF CV`, puis réglez CVAMT sur VCF. Vous venez de construire une modulation de timbre.
 
-### Exemple simple, entièrement câblé
+Poser un module le prépare dans le moteur audio. **Aucun câble sonore n’est créé automatiquement** : un VCO non raccordé à OUT ne s’entend pas. Plusieurs OUT peuvent se mélanger vers la sortie générale.
 
-```text
-SEQ 8 PITCH → VCO PITCH
-SEQ 8 GATE → ENV ADSR GATE
-VCO AUDIO → VCF AUDIO
-VCF LOW PASS → VCA AUDIO
-ENV ADSR ENVELOPPE → VCA GAIN CV
-VCA AUDIO → SORTIE AUDIO LEFT / MONO
-```
+Pour une voix articulée : `STEPSEQ PITCH → VCO PITCH`, `STEPSEQ GATE → ADSR GATE`, `ADSR ENV → VCA CV`, puis `VCO MIX → VCF IN → VCA IN → OUT IN` (chaque flèche audio part de la sortie du module précédent). Les 16 premiers pas des STEPSEQ/TRIGSEQ et du STEPLFO se règlent dans l’inspecteur ; les boutons numérotés de STEPSEQ activent leurs gates.
 
-Pour jouer au clavier ou avec un clip Ableton, choisir **Initial MIDI**. Le module MIDI expose les notes, le gate et la vélocité de l'entrée MIDI commune du plugin. Les note-off sont gérés sans relâcher une autre note encore tenue.
+Pour la FM : `VCO SIN → autre VCO FM`, montez FMAMT sur le second puis raccordez son MIX à OUT. FMVOICE et FM3 sont aussi disponibles comme voix FM complètes.
 
-Pour un retour d'effet : alimenter un MIX AUDIO avec une source et le retour d'un DELAY, envoyer le mélange dans l'effet, puis vers SORTIE AUDIO. Les boucles sont permises ; le moteur retarde les liaisons de retour d'un échantillon pour conserver un calcul causal et borne les signaux.
+## Les gestes de l’atelier
 
-## 03 // BANQUE INTÉGRÉE
+- **Recherche et catégories** dans la bibliothèque ; l’origine de chaque module est affichée.
+- **Glisser le titre** déplace le module librement, sans grille. Les positions sont conservées. Les barres de défilement et **− / +** permettent de parcourir et zoomer le plan.
+- **Face avant** : commandes principales ; l’inspecteur donne tous les paramètres visibles du module. **Face arrière** : seulement les prises et câbles, avec leurs noms.
+- Une sortie alimente plusieurs entrées. Chaque entrée reçoit une source ; une nouvelle connexion la remplace. Cliquer une entrée seule débranche son câble. **Échap** annule un câble en cours.
+- **2×** copie un module et ses réglages dans une nouvelle instance, sans ses câbles. **×** le retire avec ses connexions.
+- **Clic droit** sur un module : dupliquer, retirer ou remplacer par le type choisi dans la bibliothèque. Les connexions et paramètres de même nom sont conservés quand ils existent.
+- **ANNULER / Ctrl+Z** restaure les modifications structurelles et les gestes de paramètres. **Suppr** retire le module sélectionné. **NOUVEAU** vide le plan (annulable).
+- **MIDI** sur une carte affecte les notes MIDI du DAW/clavier matériel à ses prises PITCH/GATE/TRIG non câblées. **IMPULSION** envoie un déclenchement court. Le MIDI ne remplace jamais un câble déjà posé.
+- **ENREGISTRER / OUVRIR** conserve l’atelier dans un fichier `.mooger` ; le projet du DAW conserve aussi modules, positions, paramètres, motifs et câbles. Le chargement commence à l’arrêt pour éviter un départ sonore inattendu.
+- Dans un DAW en lecture, l’horloge suit son tempo et sa position. **ECOUTER** permet la lecture locale, notamment en Standalone.
 
-| Module | Fonction |
-|---|---|
-| VCO | Sinus, triangle, dent de scie, carré, accord et modulation audio/CV |
-| VCF | Passe-bas et passe-haut résonants, cutoff modulable |
-| VCA | Amplitude contrôlée par CV, niveau et bias |
-| ENV ADSR | Enveloppe indépendante déclenchée par gate |
-| LFO | Triangle, carré et sinus simultanés, profondeur et offset |
-| SEQ 8 | Huit hauteurs, tempo interne ou horloge externe, pitch et gate |
-| MIX AUDIO | Mélangeur audio quatre entrées |
-| SORTIE AUDIO | Sortie stéréo du rack vers le plugin, volume et panoramique |
-| BRUIT | Source de bruit audio ou de modulation |
-| SAMPLE & HOLD | Capture d'un signal sur horloge ou bouton IMPULSION |
-| ATTENUVERT. | Gain CV/audio positif ou inversé |
-| LISSAGE | Montée et descente indépendantes |
-| PERCUSSION | Voix rythmique à deux oscillateurs et bruit, déclenchement externe ou séquence interne |
-| DELAY | Retard jusqu'à 1,5 s, feedback et mélange sec/effet |
-| MIDI | Source de notes, gate et vélocité du DAW/clavier |
-| MIX CV | Quatre signaux, offset, somme et sortie inversée |
+## Capacité et état de développement
 
-Le catalogue est défini dans `Source/ModuleRegistry.h`, miroir lisible dans `Library/modules.json`. Le plugin embarque la banque ; il fonctionne sans base distante, compte ou réseau. Ajouter du texte dans le JSON ne crée pas un nouveau moteur DSP : de nouveaux types s'ajoutent dans le code et sont compilés. Ce n'est pas un chargeur de VST tiers.
+Première capacité : **64 instances, 256 câbles**, coordonnées libres jusqu’à 12 000 par axe. Au maximum quatre modules lourds MS1/RESO simultanés ; ces anciens moteurs complets sont disponibles en plus des modules unitaires. Les boucles sont autorisées : les liaisons de retour utilisent le sous-bloc précédent (jusqu’à 32 échantillons), et les signaux sont bornés. Les chemins sans boucle suivent l’ordre des dépendances.
 
-## 04 // COMPATIBILITÉ ET LIMITES
+Les éditions de topologie reconstruisent le graphe hors du callback audio et peuvent redémarrer les phases/queues ; déplacer un module et retourner le plan ne reconstruisent pas l’audio. Le niveau général est lissé, la sortie limitée par saturation douce. La charge dépend des moteurs choisis : 64 modules lourds ne sont pas une cible de performance.
 
-- Première capacité : **32 modules et 128 câbles**, une source par entrée. Vue défilante et emplacements sur grille.
-- Chaque instance a son identifiant, ses paramètres, ses oscillateurs/enveloppes/filtres/buffers. Déplacer un module ne modifie pas son ordre de traitement ni son état sonore.
-- Tous les signaux des prises peuvent être essayés ensemble. Le code applique des limites et une conversion de hauteur : une sortie PITCH transporte une note MIDI ; un autre signal branché sur PITCH module autour de MIDI 48 à raison de 12 demi-tons par unité. MOD / FM est une entrée supplémentaire de modulation de hauteur.
-- Le moteur traite les chemins acycliques dans l'ordre des dépendances ; les arcs de retour d'une boucle utilisent l'échantillon précédent. Les retards explicites ont leurs propres buffers. Les changements structurels bénéficient d'une transition courte ; cela ne garantit pas l'absence de tout transitoire dans un patch expérimental.
-- Les automations du rack libre sont des contrôles normalisés attachés aux emplacements (16 contrôles réservés par emplacement). Remplacer ou réutiliser un emplacement peut changer la signification de son automation ; les automations V0.5 conservent leurs identifiants historiques.
-- Les anciens états V0.2–V0.5 sont relus dans leur moteur classique. Ils ne sont pas convertis automatiquement en graphes libres. Le bouton **NOUVEAU RACK LIBRE** permet de repartir sur la nouvelle architecture. Voir `Docs/LegacyV05.md` pour les anciennes commandes.
-- Les presets `.mooger` du nouvel éditeur sont ceux du rack libre. Un ancien projet chargé par le DAW peut nécessiter de fermer et rouvrir l'éditeur pour montrer les commandes classiques.
-- Pas encore de synchronisation au transport/PPQ du DAW, de polyphonie par voix, d'import de modules tiers ou de création de nouveaux moteurs par l'utilisateur. Les horloges et le câblage restent internes au plugin.
+Les envois de bus et la pompe automatique de l’ancien mixeur Randomizer ne sont pas des modules autonomes ; leurs réglages OUT sont masqués dans cet atelier. Créez vos chemins d’effets explicitement. Les paramètres du nouvel atelier sont sauvegardés mais ne sont pas encore des automations individuelles exposées au DAW. La V0.7 ne charge pas de plugins tiers et n’importe pas les projets Randomizer.
 
-## 05 // COMPILER ET TESTER
+Les projets MOOGER V0.2–V0.6 rouvrent leur éditeur et leur moteur historiques ; ils ne sont pas convertis automatiquement. Les fichiers `.mooger` ouverts dans le nouvel atelier sont ceux du nouveau format. Archives : [V0.6](Docs/LegacyV06.md), [V0.5](Docs/LegacyV05.md).
 
-Visual Studio 2022, charge Développement Desktop en C++, CMake 3.22+. Exécuter `compile_windows.bat`. JUCE 8.0.17-security est téléchargé à la configuration ; fournir `-DANKS_JUCE_DIR=C:/JUCE` pour une copie locale. La publication automatique dans Releases est conservée.
+Voir [TESTS.md](TESTS.md) pour ce qui a réellement été testé et ce qui reste à vérifier dans Ableton.
+
+## Compiler
+
+Visual Studio 2022 avec C++, CMake 3.22+, C++20. `compile_windows.bat` compile le VST3, le Standalone et les tests. JUCE 8.0.17-security est téléchargé ; `-DANKS_JUCE_DIR=C:/JUCE` permet une copie locale.
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release --target MOOGER_VST3 MOOGER_Standalone anks_audio_smoke mooger_modules mooger_percussion mooger_modulation mooger_rack mooger_processor_tests
+cmake --build build --config Release --parallel 2 --target MOOGER_VST3 MOOGER_Standalone anks_audio_smoke mooger_modules mooger_percussion mooger_modulation mooger_rack mooger_processor_tests
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Tests du moteur sans JUCE :
+Les tests des anciens moteurs sans JUCE restent disponibles avec `-DANKS_BUILD_PLUGIN=OFF`.
+`python Tools/index_workbench.py` régénère l’index des 84 modules depuis les inscriptions du snapshot importé.
 
-```sh
-cmake -S . -B build-dsp -DANKS_BUILD_PLUGIN=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-dsp
-ctest --test-dir build-dsp --output-on-failure
-```
-
-Pour régénérer la banque JSON après modification du registre : `mooger_rack --catalog > Library/modules.json`. Le test MOOGER_Catalog vérifie sa correspondance avec la banque du plugin.
-
-Projet original ANKS Labs, inspiré par la synthèse modulaire et l'organisation avant/arrière des racks. Pas une émulation de circuits Moog. JUCE est disponible sous AGPLv3 ou licence commerciale selon ses conditions.
-
-## Attribution / Paternité
-
-**Aniki Shad / ANKS Labs — MOOGER.** Si vous réutilisez les contributions originales d'ANKS Labs lorsque la licence le permet, merci de citer leur auteur et [le projet source](https://github.com/olivershadd-star/MOOGER). Respectez les licences et crédits des tiers. Cette mention ne change pas la licence du dépôt.
-
-If you reuse original ANKS Labs contributions where permitted, please credit **Aniki Shad / ANKS Labs** and link to the original project. Preserve third-party notices and applicable licences. This notice does not grant additional rights or change the project's licence.
+**Aniki Shad / ANKS Labs — MOOGER et RANDOMIZER X.** Origines, versions et licences : [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [Vendor/RandomizerX/ORIGIN.md](Vendor/RandomizerX/ORIGIN.md). La distribution combinée inclut des composants AGPL-3.0 ; les notices GPL/MIT et les crédits des tiers sont conservés. [Licence](LICENSE).

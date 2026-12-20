@@ -43,12 +43,12 @@ void runFreeRackTests()
 {
     for (int rate : {44100, 48000, 96000}) for (int block : {64, 128, 256, 512})
     {
-        ANKSModularProcessor p; check (p.isFreeRack(), "fresh instance is not free rack");
+        ANKSModularProcessor p; p.newFreeRack(1); check (p.isFreeRack(), "fresh instance is not free rack");
         p.prepareToPlay (rate, block); check (render (p, rate / 10, block) == 0, "starter rack starts sounding without RUN");
         p.setRackValue (0, 1, 1); check (render (p, rate, block) > 0.01, "sequence rack has no audio");
         p.prepareToPlay (rate, block); check (render (p, rate, block) > 0.01, "reprepare lost published graph");
     }
-    ANKSModularProcessor p; p.prepareToPlay (48000, 128);
+    ANKSModularProcessor p; p.newFreeRack(1); p.prepareToPlay (48000, 128);
     const int vco2 = p.duplicateRackModule (1), env2 = p.duplicateRackModule (3), lfo2 = p.duplicateRackModule (6);
     check (vco2 >= 0 && env2 >= 0 && lfo2 >= 0, "cannot duplicate VCO/envelope/LFO");
     auto model = p.rackState();

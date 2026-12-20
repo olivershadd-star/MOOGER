@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "origin": "RANDOMIZER-X c6799d450abbd2eebb32a3429a93b632db3cc255",
+  "modules": [
+    {
+      "type": "ACID",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "ADSR",
+      "category": "Modulation",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "ARP",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "AUTOWAH",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "BITCRUSH",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "CHORUS",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "CLAP",
+      "category": "Batteries",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "CLOCK",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "COMBULATOR",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "COMP",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "CRUSH",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "DELAY",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "DIST",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "DRIFT",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "DUBDELAY",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "EUCLID",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "EXCITER",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "FILTER",
+      "category": "Filtres",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "FLANGER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "FM3",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "FMFILTER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "FMPERC",
+      "category": "Batteries",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "FMVOICE",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "FOLD",
+      "category": "Filtres",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "FOLLOW",
+      "category": "Modulation",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "FORMANT",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "FRAGMENT",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "FREEZE",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "FREQSHIFT",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "FXR",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "GRANULAR",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "HARMONY",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "HATS",
+      "category": "Batteries",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "KICK",
+      "category": "Batteries",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "KIT",
+      "category": "Batteries",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "LFO",
+      "category": "Modulation",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "LPG",
+      "category": "Filtres",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "MACRO",
+      "category": "Modulation",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "MFX",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "MICROGATE",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "MORPHEQ",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "MS1",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "NOISE",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "NOISEAM",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "OSC",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "OUT",
+      "category": "Sortie",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "PHASEMOD",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "PHASER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "PLAITS",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/PlaitsModule.cpp"
+    },
+    {
+      "type": "RANDOM",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "REESE",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "RES4",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "RESO",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "RESONATOR",
+      "category": "Filtres",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "REVERB",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "REVERB1",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "REVERB2",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "RINGMOD",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SCATTER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "SCHORUS",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SDELAY",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SEMI",
+      "category": "Filtres",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    },
+    {
+      "type": "SHAPER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "SHEPARD",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SHORTDELAY",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SLEWER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SNARE",
+      "category": "Batteries",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "SPHASER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SPRING",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "STEPLFO",
+      "category": "Modulation",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "STEPSEQ",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "STRINGRES",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "SUPER",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "TILTEQ",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "TONE",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/Engines.cpp"
+    },
+    {
+      "type": "TREEMONSTER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "TREMOLO",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "TRIGSEQ",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "TURING",
+      "category": "Sequenceurs",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "VCA",
+      "category": "Modulation",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "VCF",
+      "category": "Filtres",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "VCO",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Core/Modules.h"
+    },
+    {
+      "type": "WIDENER",
+      "category": "Effets",
+      "source": "Vendor/RandomizerX/Source/Engines/SurgeModules.cpp"
+    },
+    {
+      "type": "WTABLE",
+      "category": "Sources",
+      "source": "Vendor/RandomizerX/Source/Engines/ModularModules.cpp"
+    }
+  ]
+}
